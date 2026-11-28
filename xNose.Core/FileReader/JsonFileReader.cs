@@ -17,7 +17,8 @@ namespace xNose.Core.FileReader
         public static List<Result> ReadResultFile(string jsonFilePath) 
         {
             var jsonContent = File.ReadAllText(jsonFilePath);
-            return JsonSerializer.Deserialize<List<Result>>(jsonContent);
+            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            return JsonSerializer.Deserialize<List<Result>>(jsonContent, options);
         }
     }
 }

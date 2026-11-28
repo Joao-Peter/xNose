@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -20,6 +21,7 @@ namespace xNose.Core.Reporters
         {
             var fileName = $"{Path.GetFileName(SolutionPath).Replace(".sln", "").ToLowerInvariant()}_test_smell_reports.json";
             var dirName = Path.Join(Path.GetDirectoryName(SolutionPath), fileName);
+            Console.WriteLine($"Creating output file at: {dirName}");
             using var createStream = File.Create(dirName);
             var options = new JsonSerializerOptions { WriteIndented = true };
             await JsonSerializer.SerializeAsync(createStream, Classes, options);

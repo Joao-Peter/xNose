@@ -22,11 +22,10 @@ namespace xNose.Core
             // Console.WriteLine(args.ToString());
 
             var visualStudioInstances = MSBuildLocator.QueryVisualStudioInstances().ToArray();
-            var instance = visualStudioInstances.Length == 1
-                // If there is only one instance of MSBuild on this machine, set that as the one to use.
-                ? visualStudioInstances[0]
-                // Handle selecting the version of MSBuild you want to use.
-                : SelectVisualStudioInstance(visualStudioInstances);
+            // Use the newest MSBuild/SDK found (e.g. the .NET 11 SDK) instead of prompting.
+            var instance = visualStudioInstances
+                .OrderByDescending(i => i.Version)
+                .First();
 
             Console.WriteLine($"Using MSBuild at '{instance.MSBuildPath}' to load projects.");
 
@@ -45,7 +44,7 @@ namespace xNose.Core
             {
                 using var workspace = MSBuildWorkspace.Create();
                 // Print message for WorkspaceFailed event to help diagnosing project load failures.
-                workspace.WorkspaceFailed += (o, e) => Console.WriteLine(e.Diagnostic.Message);
+                using var failedHandler = workspace.RegisterWorkspaceFailedHandler(e => Console.WriteLine(e.Diagnostic.Message));
 
                 var solutionPath = result.Path;
 
